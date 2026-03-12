@@ -1,7 +1,12 @@
 import axios from "axios";
 
+export const baseURL = import.meta.env.VITE_API_URL || "/api";
+export const uploadsURL = import.meta.env.VITE_API_URL 
+  ? import.meta.env.VITE_API_URL.replace('/api', '') + '/uploads' 
+  : '/uploads';
+
 const API = axios.create({
-  baseURL: "/api",
+  baseURL: baseURL,
 });
 
 // Add token to every request automatically

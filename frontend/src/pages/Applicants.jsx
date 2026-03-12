@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import API from "../services/api";
+import API, { uploadsURL } from "../services/api";
 import toast from "react-hot-toast";
 import { HiOutlineClipboardList, HiOutlineDocumentText } from "react-icons/hi";
 
@@ -154,7 +154,7 @@ const Applicants = () => {
               <div>
                 {app.studentId?.resume ? (
                   <a
-                    href={`/uploads/${app.studentId.resume}`}
+                    href={`${uploadsURL}/${app.studentId.resume}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-primary-light hover:text-primary text-sm transition-colors"

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import API from "../services/api";
+import API, { uploadsURL } from "../services/api";
 import toast from "react-hot-toast";
 import {
   HiOutlineUser,
@@ -238,7 +238,7 @@ const Profile = () => {
               <div className="mb-3 flex items-center gap-2">
                 <span className="text-sm text-text-muted">Current:</span>
                 <a
-                  href={`/uploads/${currentResume}`}
+                  href={`${uploadsURL}/${currentResume}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm text-primary-light hover:text-primary transition-colors underline"
