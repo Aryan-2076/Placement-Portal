@@ -1,26 +1,16 @@
-import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import React, { useContext } from 'react';
+import { Navigate, Outlet } from 'react-router-dom';
+import { AuthContext } from '../context/AuthContext';
 
-const ProtectedRoute = ({ children, role }) => {
-  const { user, loading } = useAuth();
+const ProtectedRoute = ({ role }) => {
+  const { user } = useContext(AuthContext);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <Navigate to="/login" />;
-  }
-
+  if (!user) return <Navigate to="/login" replace />;
   if (role && user.role !== role) {
-    return <Navigate to="/" />;
+    return <Navigate to={user.role === 'admin' ? '/admin/dashboard' : '/student/dashboard'} replace />;
   }
 
-  return children;
+  return <Outlet />;
 };
 
 export default ProtectedRoute;

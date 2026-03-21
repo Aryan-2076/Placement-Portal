@@ -1,18 +1,11 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const {
-  registerStudent,
-  loginStudent,
-  loginAdmin,
-  registerAdmin,
-} = require("../controllers/authController");
+const { registerUser, verifyEmail, loginUser, getUserProfile } = require('../controllers/authController');
+const { protect } = require('../middleware/authMiddleware');
 
-// Student auth
-router.post("/register", registerStudent);
-router.post("/login", loginStudent);
-
-// Admin auth
-router.post("/admin/register", registerAdmin);
-router.post("/admin/login", loginAdmin);
+router.post('/register', registerUser);
+router.get('/verify-email/:token', verifyEmail);
+router.post('/login', loginUser);
+router.get('/profile', protect, getUserProfile);
 
 module.exports = router;

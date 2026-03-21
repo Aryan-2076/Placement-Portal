@@ -1,17 +1,25 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const { getProfile, updateProfile } = require("../controllers/studentController");
-const { protect, studentOnly } = require("../middleware/authMiddleware");
-const upload = require("../middleware/upload");
+const { 
+  updateProfile, 
+  getEligibleInternships, 
+  applyForInternship, 
+  getAppliedInternships, 
+  getDashboardAnalytics,
+  bookInterviewSlot,
+  getAvailableSlots,
+  getStudentInterviews
+} = require('../controllers/studentController');
+const { protect } = require('../middleware/authMiddleware');
 
-// All routes require authentication + student role
-router.get("/profile", protect, studentOnly, getProfile);
-router.put(
-  "/profile",
-  protect,
-  studentOnly,
-  upload.single("resume"),
-  updateProfile
-);
+router.put('/profile', protect, updateProfile);
+router.get('/internships', protect, getEligibleInternships);
+router.post('/apply', protect, applyForInternship);
+router.get('/applications', protect, getAppliedInternships);
+router.get('/analytics', protect, getDashboardAnalytics);
+
+router.get('/interviews/slots/:internshipId', protect, getAvailableSlots);
+router.post('/interviews/book', protect, bookInterviewSlot);
+router.get('/interviews', protect, getStudentInterviews);
 
 module.exports = router;
