@@ -8,8 +8,8 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem('token') || null);
   const [loading, setLoading] = useState(true);
 
-  // Setup Axios Defaults
-  axios.defaults.baseURL = 'http://localhost:5000/api';
+  // Setup Axios Defaults — uses VITE_API_URL in production (set in Vercel), falls back to /api for local dev (Vite proxy)
+  axios.defaults.baseURL = import.meta.env.VITE_API_URL || '/api';
   if (token) {
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
   }
