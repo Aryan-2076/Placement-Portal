@@ -7,7 +7,7 @@ const { Server } = require('socket.io');
 const path = require('path');
 
 dotenv.config();
-
+console.log("URI:", process.env.MONGO_URI);
 const authRoutes = require('./routes/authRoutes');
 const studentRoutes = require('./routes/studentRoutes');
 const adminRoutes = require('./routes/adminRoutes');

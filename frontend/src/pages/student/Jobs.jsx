@@ -1,47 +1,79 @@
 import React, { useEffect, useState } from 'react';
+// React hooks: state + lifecycle
+
 import axios from 'axios';
+// backend API calls
+
 import { format } from 'date-fns';
+// date formatting ke liye
+
 import { Briefcase, Calendar, CheckCircle, AlertCircle, Clock } from 'lucide-react';
+// UI icons
 
 const Jobs = () => {
+
+  // jobs list store karne ke liye
   const [jobs, setJobs] = useState([]);
+
+  // success/error message
   const [msg, setMsg] = useState({ type: '', text: '' });
+
+  // kaunsa job apply ho raha hai (loading state per job)
   const [applying, setApplying] = useState(null);
+
+  // initial loading spinner
   const [loading, setLoading] = useState(true);
 
+  // component load hone par jobs fetch
   useEffect(() => { fetchJobs(); }, []);
 
+  // jobs fetch karne ka function
   const fetchJobs = async () => {
     setLoading(true);
     try {
-      const res = await axios.get('/student/internships');
-      setJobs(res.data);
+      const res = await axios.get('/student/internships'); // backend se jobs
+      setJobs(res.data); // state update
     } catch (err) {
       console.error(err);
     } finally {
-      setLoading(false);
+      setLoading(false); // loading stop
     }
   };
 
+  // apply button click hone par
   const handleApply = async (id) => {
-    setApplying(id);
+    setApplying(id); // current job loading
+
     try {
+      // apply API call
       await axios.post('/student/apply', { internshipId: id });
+
+      // success message
       setMsg({ type: 'success', text: '🎉 Application submitted successfully!' });
-      setJobs(prev => prev.map(job => job._id === id ? { ...job, hasApplied: true } : job));
+
+      // UI update (job applied mark karna)
+      setJobs(prev =>
+        prev.map(job =>
+          job._id === id ? { ...job, hasApplied: true } : job
+        )
+      );
+
     } catch (err) {
+      // error message
       setMsg({ type: 'error', text: err.response?.data?.message || 'Error applying' });
     } finally {
-      setApplying(null);
-      setTimeout(() => setMsg({ type: '', text: '' }), 4000);
+      setApplying(null); // loading stop
+      setTimeout(() => setMsg({ type: '', text: '' }), 4000); // message hide
     }
   };
 
+  // deadline close hai ya nahi check
   const isDeadlineSoon = (deadline) => {
     const diff = (new Date(deadline) - new Date()) / (1000 * 60 * 60 * 24);
-    return diff >= 0 && diff <= 3;
+    return diff >= 0 && diff <= 3; // next 3 days
   };
 
+  // loading screen
   if (loading) return (
     <div className="flex items-center justify-center h-64">
       <div className="text-center space-y-3">
@@ -53,102 +85,74 @@ const Jobs = () => {
 
   return (
     <div className="space-y-7 animate-slide-up">
+
+      {/* Header */}
       <div className="page-header">
         <h1 className="page-title">Available Opportunities</h1>
-        <p className="page-subtitle">{jobs.length} internship{jobs.length !== 1 ? 's' : ''} available — apply with one click</p>
+        <p className="page-subtitle">
+          {jobs.length} internship{jobs.length !== 1 ? 's' : ''} available
+        </p>
       </div>
 
+      {/* Success/Error message */}
       {msg.text && (
         <div className={msg.type === 'success' ? 'alert-success' : 'alert-error'}>
-          {msg.type === 'success' ? <CheckCircle size={16} className="shrink-0" /> : <AlertCircle size={16} className="shrink-0" />}
+          {msg.type === 'success'
+            ? <CheckCircle size={16} />
+            : <AlertCircle size={16} />}
           <p className="font-medium">{msg.text}</p>
         </div>
       )}
 
+      {/* No jobs case */}
       {jobs.length === 0 ? (
         <div className="card empty-state">
-          <p className="empty-state-icon">📋</p>
-          <p className="empty-state-title">No internships available yet</p>
-          <p className="empty-state-desc">Check back later for new opportunities.</p>
+          <p>No internships available yet</p>
         </div>
       ) : (
+
+        // jobs list
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
           {jobs.map(job => {
-            const applied = job.hasApplied;
-            const isLoading = applying === job._id;
-            const deadlineSoon = isDeadlineSoon(job.deadline);
+
+            const applied = job.hasApplied; // already applied?
+            const isLoading = applying === job._id; // loading state
+            const deadlineSoon = isDeadlineSoon(job.deadline); // deadline check
 
             return (
-              <div
-                key={job._id}
-                className={`card flex flex-col justify-between hover:shadow-soft transition-all duration-200 ${applied ? 'border-emerald-200 dark:border-emerald-800/50' : ''}`}
-              >
-                {/* Top badges */}
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <div>
-                    <h2 className="font-bold text-slate-900 dark:text-white text-lg leading-tight capitalize">{job.role}</h2>
-                    <p className="text-primary font-semibold text-sm">{job.companyName}</p>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5 shrink-0">
-                    {applied && <span className="badge-green"><CheckCircle size={11} /> Applied</span>}
-                    {!applied && !job.isEligible && <span className="badge-red">Not Eligible</span>}
-                    {deadlineSoon && !applied && <span className="badge-yellow"><Clock size={11} /> Closing soon</span>}
-                  </div>
-                </div>
+              <div key={job._id} className="card">
 
-                {/* Details */}
-                <div className="grid grid-cols-2 gap-y-2 gap-x-4 text-sm mb-4">
-                  <div>
-                    <p className="text-xs text-slate-400 dark:text-darkmuted">Stipend</p>
-                    <p className="font-semibold text-slate-700 dark:text-slate-200">{job.stipend}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-slate-400 dark:text-darkmuted">Min CGPA</p>
-                    <p className="font-semibold text-slate-700 dark:text-slate-200">{job.minCGPA}</p>
-                  </div>
-                  <div className="col-span-2">
-                    <p className="text-xs text-slate-400 dark:text-darkmuted">Eligible Branches</p>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {job.eligibleBranch.map(b => <span key={b} className="badge-gray text-xs">{b}</span>)}
-                    </div>
-                  </div>
-                  <div className="col-span-2 flex items-center gap-1.5 text-sm">
-                    <Calendar size={13} className="text-slate-400" />
-                    <span className="text-slate-500 dark:text-darkmuted">Deadline: </span>
-                    <span className={`font-semibold ${deadlineSoon ? 'text-danger' : 'text-slate-700 dark:text-slate-200'}`}>
-                      {format(new Date(job.deadline), 'dd MMM yyyy')}
-                    </span>
-                  </div>
-                </div>
+                {/* Job title + company */}
+                <h2>{job.role}</h2>
+                <p>{job.companyName}</p>
 
-                {/* Description */}
-                <p className="text-xs text-slate-500 dark:text-darkmuted line-clamp-2 mb-4">{job.description}</p>
+                {/* Status badges */}
+                {applied && <span>Applied</span>}
+                {!job.isEligible && <span>Not Eligible</span>}
+                {deadlineSoon && <span>Closing Soon</span>}
 
-                {/* Ineligibility reason */}
-                {!job.isEligible && !applied && (
-                  <p className="text-xs text-danger mb-3 flex items-center gap-1">
-                    <AlertCircle size={12} /> {job.reason}
-                  </p>
-                )}
+                {/* Job details */}
+                <p>Stipend: {job.stipend}</p>
+                <p>CGPA: {job.minCGPA}</p>
 
-                {/* Action button */}
+                {/* Deadline */}
+                <p>
+                  Deadline: {format(new Date(job.deadline), 'dd MMM yyyy')}
+                </p>
+
+                {/* Apply Button */}
                 {applied ? (
-                  <button disabled className="btn w-full py-2.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 cursor-default">
-                    <CheckCircle size={15} /> Applied
-                  </button>
+                  <button disabled>Applied</button>
                 ) : (
                   <button
                     onClick={() => handleApply(job._id)}
                     disabled={!job.isEligible || isLoading}
-                    className={`btn w-full py-2.5 ${job.isEligible ? 'btn-primary' : 'bg-slate-100 dark:bg-slate-700/50 text-slate-400 cursor-not-allowed'}`}
                   >
-                    {isLoading ? (
-                      <><span className="spinner w-4 h-4" /> Applying...</>
-                    ) : job.isEligible ? (
-                      <><Briefcase size={15} /> Apply Now</>
-                    ) : 'Not Eligible'}
+                    {isLoading ? 'Applying...' : 'Apply Now'}
                   </button>
                 )}
+
               </div>
             );
           })}

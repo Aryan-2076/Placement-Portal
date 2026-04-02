@@ -1,15 +1,18 @@
 import React, { createContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
+// create context to share auth data
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token') || null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null); // store logged-in user
+  const [token, setToken] = useState(localStorage.getItem('token') || null); // get token from localStorage
+  const [loading, setLoading] = useState(true); // loading state while checking user
 
-  // Setup Axios Defaults — uses VITE_API_URL in production (set in Vercel), falls back to /api for local dev (Vite proxy)
+  // set base URL for API
   axios.defaults.baseURL = import.meta.env.VITE_API_URL || '/api';
+
+  // if token exists → attach it to every request
   if (token) {
     axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
   }
@@ -17,39 +20,40 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const loadUser = async () => {
       if (!token) {
-        setLoading(false);
+        setLoading(false); // no token → stop loading
         return;
       }
       try {
-        const res = await axios.get('/auth/profile');
-        setUser(res.data);
+        const res = await axios.get('/auth/profile'); // get user from backend
+        // Axios because it handles api effeciently and automatically handles json data,better error handling then fetch
+        setUser(res.data); // save user
       } catch (err) {
         console.error(err);
-        logout();
+        logout(); // if error → logout
       }
-      setLoading(false);
+      setLoading(false); // done loading
     };
     loadUser();
   }, [token]);
 
   const login = async (email, password) => {
-    const res = await axios.post('/auth/login', { email, password });
-    setToken(res.data.token);
-    localStorage.setItem('token', res.data.token);
-    axios.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`;
-    setUser(res.data.user);
+    const res = await axios.post('/auth/login', { email, password }); // send login request
+    setToken(res.data.token); // save token in state
+    localStorage.setItem('token', res.data.token); // save token in localStorage
+    axios.defaults.headers.common['Authorization'] = `Bearer ${res.data.token}`; // set header
+    setUser(res.data.user); // save user
   };
 
   const logout = () => {
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem('token');
-    delete axios.defaults.headers.common['Authorization'];
+    setToken(null); // remove token
+    setUser(null); // remove user
+    localStorage.removeItem('token'); // clear localStorage
+    delete axios.defaults.headers.common['Authorization']; // remove header
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, logout }}>
-      {!loading && children}
+    <AuthContext.Provider value={{ user, token, loading, login, logout }}> {/* provide data globally */}
+      {!loading && children} {/* show app only after loading */}
     </AuthContext.Provider>
   );
 };
